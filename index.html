@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Proseia</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Proseia: a conversa perto de você. Mensagens, fotos, áudios e grupos.">
+<meta name="theme-color" content="#2b1437">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--jab:#2b1437;--ipe:#ffc93c;--ipe-ink:#2b1437;--coral:light-dark(#d2374f,#ff8093);
+--bg:light-dark(#fff,#190d20);--side:light-dark(#fff,#201129);--chat:light-dark(#f3eef6,#140a1a);--them:light-dark(#fff,#33203f);
+--ink:light-dark(#24122e,#f4ecf8);--soft:light-dark(#6b5a75,#b9a6c4);--line:light-dark(#e4dbe9,#3a2647);--hover:light-dark(#f5f0f8,#2b1937)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,.marca{font-family:"Baloo 2",Figtree,sans-serif;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:12px;min-height:44px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.pri{background:var(--ipe);color:var(--ipe-ink);font-weight:600;padding:0 20px}
+.sec{border:1.5px solid var(--line);padding:0 16px;font-weight:500}
+.perigo{color:var(--coral);font-weight:600;padding:0 16px}
+.ic{width:44px;display:grid;place-items:center;flex:none}
+.ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+label.c{display:block;font-weight:500;margin-top:14px}
+input:not([type=checkbox]):not([type=file]),textarea{width:100%;min-height:48px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.dica{color:var(--soft);font-size:14px;margin:4px 0 0}
+.erro{color:var(--coral);font-weight:500;margin:12px 0 0;min-height:1.4em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* entrada */
+#entrada{height:100dvh;overflow:auto;display:grid;grid-template-columns:1.1fr 1fr}
+.capa{background:var(--jab);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.marca{font-size:32px;font-weight:700;display:flex;align-items:center;gap:10px;color:#fff}
+.marca svg{width:40px;height:40px}
+.capa h1{font-size:clamp(34px,4.6vw,52px);max-width:11em}
+.cena{display:grid;gap:12px;max-width:430px}
+.cena p{margin:0;padding:12px 18px;border-radius:20px 20px 20px 5px;background:#4a2b5b;width:fit-content;font-size:18px}
+.cena p.eu{background:var(--ipe);color:var(--ipe-ink);border-radius:20px 20px 5px 20px;justify-self:end}
+.ficha{display:grid;place-items:center;padding:32px 24px}
+.ficha form{width:100%;max-width:380px}
+.ficha h2{font-size:30px}
+.ficha .pri{width:100%;min-height:50px;margin-top:4px}
+.ficha .troca{width:100%;margin-top:8px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.marcar{display:flex;gap:10px;align-items:flex-start;margin-top:16px}
+.marcar input{width:22px;height:22px;flex:none;accent-color:var(--jab)}
+@media(max-width:820px){#entrada{grid-template-columns:1fr;grid-template-rows:auto 1fr}.capa{padding:calc(20px + env(safe-area-inset-top)) 24px 24px;gap:14px}.capa h1{font-size:30px}.cena{display:none}.ficha{place-items:start center}}
+
+/* app */
+#app{height:100dvh;display:grid;grid-template-columns:minmax(290px,380px) minmax(0,1fr)}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.topo{background:var(--jab);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 8px 10px 18px;display:flex;align-items:center;gap:2px}
+.topo .marca{flex:1;font-size:27px}.topo .marca svg{width:32px;height:32px}
+.filtro{padding:12px 14px 6px}
+#lista{flex:1;overflow:auto;padding:4px 8px 16px}
+.item{width:100%;display:flex;gap:12px;align-items:center;padding:10px;text-align:left;border-radius:14px}
+.item:hover,.item.on{background:var(--hover)}
+.av{width:48px;height:48px;border-radius:50% 50% 50% 14px;display:grid;place-items:center;font:700 19px "Baloo 2",sans-serif;color:#fff;flex:none}
+.item .m{flex:1}.item .l{display:flex;gap:8px;align-items:baseline}
+.item b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item time,.item .p{color:var(--soft);font-size:14px}.item time{font-size:13px}
+.item .p{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nl{background:var(--ipe);color:var(--ipe-ink);font-weight:600;font-size:13px;border-radius:99px;padding:1px 8px}
+.vazio{padding:28px 18px;text-align:center;color:var(--soft)}.vazio .pri{margin-top:14px}
+main{display:flex;flex-direction:column;min-height:0;background:var(--chat)}
+#nada{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;color:var(--soft);padding:24px}
+#nada svg{width:110px;height:110px}#nada h2{color:var(--ink);font-size:26px;margin:14px 0 6px}
+#conv{flex:1;display:flex;flex-direction:column;min-height:0}
+.cab{background:var(--side);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 16px}
+.cab .av{width:42px;height:42px;font-size:17px}.cab .t{flex:1}.cab b,.cab small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cab small{color:var(--soft);font-size:14px}
+#voltar{display:none}
+#msgs{flex:1;overflow:auto;padding:16px clamp(12px,4vw,48px);display:flex;flex-direction:column;gap:4px}
+.dia{align-self:center;color:var(--soft);font-size:13px;font-weight:500;margin:12px 0 6px}
+.msg{max-width:min(78%,560px);padding:8px 13px;border-radius:18px 18px 18px 5px;background:var(--them);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.eu{background:var(--ipe);color:var(--ipe-ink);align-self:flex-end;border-radius:18px 18px 5px 18px}
+.msg .q{display:block;font-weight:600;font-size:14px;color:var(--coral)}
+.msg .r{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;opacity:.8;white-space:normal}
+.msg .r button{min-height:28px;font-size:13px;text-decoration:underline;padding:0 2px}
+.msg.del{font-style:italic;opacity:.7}
+.msg img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin:3px 0;min-height:60px;cursor:zoom-in}
+.msg audio{display:block;width:260px;max-width:100%;margin:3px 0}
+#mais{align-self:center;background:var(--them);padding:0 16px;font-size:14px}
+#envio{background:var(--side);border-top:1px solid var(--line);display:flex;align-items:flex-end;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+#envio textarea{resize:none;max-height:140px;border-radius:22px;flex:1}
+#gravando{flex:1;align-self:center;font-weight:500;color:var(--coral);padding-left:10px}
+#mandar{background:var(--ipe);color:var(--ipe-ink);border-radius:50%}
+#aviso{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--jab);color:#fff;border:1px solid #6a4a7b;padding:12px 18px;border-radius:14px;max-width:90vw;z-index:9}
+dialog{border:0;border-radius:20px;background:var(--side);color:var(--ink);padding:24px;width:min(430px,calc(100vw - 32px));max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#170a1fbb}dialog h2{font-size:25px;margin-bottom:6px}
+.fim{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.pilha{display:grid;gap:8px;margin-top:16px}
+#foto{width:auto;max-width:96vw;padding:8px;background:#000}#foto img{display:block;max-width:100%;max-height:80dvh}#foto button{color:#fff;width:100%}
+@media(max-width:760px){#app{grid-template-columns:1fr}#app main{display:none}#app.aberta aside{display:none}#app.aberta main{display:flex}#voltar{display:grid}.cab{padding-left:4px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 64 64"><path d="M8 60V28a24 24 0 1 1 24 24H20Z" fill="#ffc93c"/><circle cx="22" cy="28" r="3.6" fill="#2b1437"/><circle cx="32" cy="28" r="3.6" fill="#2b1437"/><circle cx="42" cy="28" r="3.6" fill="#2b1437"/></symbol></svg>
+
+<section id="entrada" hidden>
+  <div class="capa">
+    <div class="marca"><svg aria-hidden="true"><use href="#logo"/></svg>Proseia</div>
+    <h1>A conversa perto de você.</h1>
+    <div class="cena" aria-hidden="true"><p>Tá em casa? Passei café agora</p><p class="eu">Tô chegando, guarda um pão de queijo</p><p>Então vem logo</p></div>
+  </div>
+  <div class="ficha">
+    <form id="fEntrar">
+      <h2 id="fTitulo">Entrar</h2>
+      <div id="gNome" hidden><label class="c" for="iNome">Seu nome</label><input id="iNome" maxlength="40" autocomplete="name"></div>
+      <label class="c" for="iUser">Usuário</label><input id="iUser" maxlength="21" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required>
+      <p class="dica" id="dUser" hidden>É por ele que as pessoas encontram você. Letras sem acento, números ou _</p>
+      <label class="c" for="iSenha">Senha</label><input id="iSenha" type="password" maxlength="72" autocomplete="current-password" required>
+      <p class="dica" id="dSenha" hidden>Mínimo de 8 caracteres. Guarde bem: ainda não há recuperação de senha.</p>
+      <label class="marcar" id="gIdade" hidden><input type="checkbox" id="iIdade"><span>Tenho 18 anos ou mais e aceito que o Proseia guarde meu nome, usuário e mensagens para funcionar.</span></label>
+      <p class="erro" id="fErro" role="alert"></p>
+      <button class="pri" id="fBotao">Entrar</button>
+      <button type="button" class="troca" id="fTroca">Criar uma conta</button>
+    </form>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <aside>
+    <div class="topo"><div class="marca"><svg aria-hidden="true"><use href="#logo"/></svg>Proseia</div>
+      <button class="ic" id="bNova" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="ic" id="bPerfil" aria-label="Meu perfil" title="Meu perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></div>
+    <div class="filtro"><input id="iFiltro" type="search" placeholder="Buscar conversa" aria-label="Buscar conversa"></div>
+    <div id="lista"></div>
+  </aside>
+  <main>
+    <div id="nada"><svg aria-hidden="true"><use href="#logo"/></svg><h2>Bora prosear?</h2><p>Escolha uma conversa ou comece uma nova.</p></div>
+    <div id="conv" hidden>
+      <div class="cab"><button class="ic" id="voltar" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="av" id="cAv"></span><div class="t"><b id="cNome"></b><small id="cSub"></small></div>
+        <button class="ic" id="bOpcoes" aria-label="Opções da conversa"><svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.5"/></svg></button></div>
+      <div id="msgs" aria-live="polite"></div>
+      <form id="envio">
+        <input type="file" id="iFoto" accept="image/*" hidden>
+        <button type="button" class="ic" id="bFoto" aria-label="Enviar foto"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 3 2 4-5 5 6"/></svg></button>
+        <textarea id="iMsg" rows="1" maxlength="4000" placeholder="Escreva sua mensagem" aria-label="Mensagem"></textarea>
+        <span id="gravando" hidden></span>
+        <button type="button" class="ic" id="bCancela" aria-label="Descartar áudio" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="button" class="ic" id="bAudio" aria-label="Gravar áudio"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button class="ic" id="mandar" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      </form>
+    </div>
+  </main>
+</div>
+<div id="aviso" role="status" hidden></div>
+
+<dialog id="dNova"><form id="fNova"><h2>Nova conversa</h2><p class="dica">Digite o @usuário da pessoa. Para criar um grupo, adicione duas ou mais.</p>
+  <label class="c" for="iBusca">Usuário</label><input id="iBusca" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@usuario">
+  <p class="erro" id="nErro" role="alert"></p><button class="sec" id="bAdd">Adicionar</button>
+  <div id="escolhidos" class="pilha"></div>
+  <div id="gGrupo" hidden><label class="c" for="iGrupo">Nome do grupo</label><input id="iGrupo" maxlength="50"></div>
+  <div class="fim"><button type="button" class="sec" data-fecha>Cancelar</button><button type="button" class="pri" id="bComeca" disabled>Conversar</button></div></form></dialog>
+<dialog id="dPerfil"><form id="fPerfil"><h2>Meu perfil</h2><p class="dica" id="pUser"></p><label class="c" for="iMeuNome">Nome</label><input id="iMeuNome" maxlength="40">
+  <div class="pilha"><button class="pri">Salvar nome</button><button type="button" class="sec" id="bNotif">Ativar avisos neste aparelho</button><button type="button" class="sec" id="bSair">Sair da conta</button><button type="button" class="perigo" id="bExcluir">Excluir minha conta</button><button type="button" class="sec" data-fecha>Fechar</button></div></form></dialog>
+<dialog id="dOpcoes"><h2 id="oNome"></h2><p class="dica" id="oGente"></p><div class="pilha"><button class="sec" id="bBloq"></button><button class="sec" id="bDenuncia">Denunciar</button><button class="perigo" id="bSairG">Sair do grupo</button><button class="sec" data-fecha>Fechar</button></div></dialog>
+<dialog id="dPergunta"><form method="dialog"><h2 id="qT"></h2><p id="qP"></p><textarea id="qI" rows="3" maxlength="1000" aria-label="Motivo"></textarea><div class="fim"><button class="sec" value="nao">Cancelar</button><button class="pri" value="sim" id="qS"></button></div></form></dialog>
+<dialog id="foto"><img alt="Foto da conversa"><button data-fecha>Fechar</button></dialog>
+
+<script src="supabase.js"></script>
+<script>
+{
+// Endereço e chave pública do Supabase. A chave pública pode ficar aqui: quem protege os dados são as regras do banco.
+const URL_SB='https://qtfulearekufsxbyqtqw.supabase.co';
+const CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0ZnVsZWFyZWt1ZnN4YnlxdHF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MDM5OTcsImV4cCI6MjExNDA3OTk5N30.s15_9aH4OmDuOjn_OSWLJicDc0PeYA_mZ7fe1nG4d4E';
+const sb=supabase.createClient(URL_SB,CHAVE,{auth:{storageKey:'proseia-conta'}});
+const $=i=>document.getElementById(i), PAG=50;
+let eu=null,criando=false,convs=[],atual=null,msgs=[],membros=[],temMais=false,canal=null,escolhidos=[],links={},tAviso,tLista,grav=null;
+
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const avisar=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').hidden=true,4500)};
+const cores=['#7b3fa0','#c2374f','#1f6f8b','#a85413','#38703d','#5146b8'];
+const cor=s=>cores[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%cores.length];
+const pintar=(a,nome,id)=>{a.textContent=(nome||'?').trim()[0].toUpperCase();a.style.background=cor(id||nome)};
+const hora=d=>new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const dia=d=>{const x=new Date(d),h=new Date(),o=new Date();o.setDate(h.getDate()-1);return x.toDateString()===h.toDateString()?'Hoje':x.toDateString()===o.toDateString()?'Ontem':x.toLocaleDateString('pt-BR')};
+const ok=({data,error})=>{if(error)throw error;return data};
+const falha=(e,t)=>{console.error(e);avisar(e?.code==='P0001'?e.message:t)};
+function perguntar(t,p,sim,campo){return new Promise(r=>{$('qT').textContent=t;$('qP').textContent=p;$('qS').textContent=sim;$('qI').hidden=!campo;$('qI').value='';const d=$('dPergunta');d.returnValue='nao';d.onclose=()=>r(d.returnValue==='sim'?(campo?$('qI').value.trim():true):null);d.showModal()})}
+document.querySelectorAll('[data-fecha]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* entrada */
+function modo(c){criando=c;$('fTitulo').textContent=c?'Criar conta':'Entrar';$('fBotao').textContent=c?'Criar conta':'Entrar';$('fTroca').textContent=c?'Já tenho conta':'Criar uma conta';for(const i of['gNome','dUser','dSenha','gIdade'])$(i).hidden=!c;$('iSenha').autocomplete=c?'new-password':'current-password';$('fErro').textContent=''}
+$('fTroca').onclick=()=>modo(!criando);
+$('fEntrar').onsubmit=async ev=>{
+  ev.preventDefault();const erro=t=>$('fErro').textContent=t;erro('');
+  const username=$('iUser').value.trim().replace(/^@/,'').toLowerCase(),password=$('iSenha').value;
+  if(!/^[a-z0-9_]{3,20}$/.test(username))return erro('O usuário tem de 3 a 20 letras sem acento, números ou _');
+  if(criando){if(!$('iNome').value.trim())return erro('Escreva seu nome');if(password.length<8)return erro('A senha precisa ter pelo menos 8 caracteres');if(!$('iIdade').checked)return erro('Confirme que você tem 18 anos ou mais')}
+  $('fBotao').disabled=true;
+  try{
+    if(criando){const {error}=await sb.functions.invoke('cadastro',{body:{username,password,name:$('iNome').value.trim(),adulto:true}});
+      if(error){let m='Sem conexão. Tente de novo';try{m=(await error.context.json()).erro||m}catch{}return erro(m)}}
+    const {data,error}=await sb.auth.signInWithPassword({email:username+'@proseia.invalid',password});
+    if(error)return erro(error.status===400?'Usuário ou senha incorretos':'Não foi possível entrar. Tente de novo');
+    $('iSenha').value='';modo(false);await abrirApp(data.user);
+  }catch(e){console.error(e);erro('Sem conexão. Tente de novo')}finally{$('fBotao').disabled=false}
+};
+async function abrirApp(u){
+  const p=ok(await sb.from('profiles').select('id,username,name').eq('id',u.id).maybeSingle());
+  if(!p){await sb.auth.signOut();return mostrarEntrada()}
+  eu=p;$('entrada').hidden=true;$('app').hidden=false;await carregarLista();ligar();
+}
+function mostrarEntrada(){eu=null;atual=null;convs=[];msgs=[];links={};if(canal)sb.removeChannel(canal);canal=null;$('app').hidden=true;$('app').classList.remove('aberta');$('conv').hidden=true;$('nada').hidden=false;$('entrada').hidden=false}
+
+/* tempo real */
+function ligar(){
+  if(canal)sb.removeChannel(canal);
+  canal=sb.channel('proseia-'+eu.id)
+   .on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>{const m=p.new;if(m?.id)chegou(m,p.eventType)})
+   .on('postgres_changes',{event:'*',schema:'public',table:'members'},p=>{const m=p.new;if(!m?.user_id)return;
+      if(p.eventType==='INSERT')listaLogo();
+      if(atual&&m.conversation_id===atual.id&&m.user_id!==eu.id){const x=membros.find(y=>y.user_id===m.user_id);if(x){x.last_read_at=m.last_read_at;desenharMsgs(false)}}})
+   .subscribe((s)=>{if(s==='SUBSCRIBED')atualizar()});
+}
+const listaLogo=()=>{clearTimeout(tLista);tLista=setTimeout(()=>carregarLista().catch(console.error),250)};
+async function atualizar(){if(!eu)return;listaLogo();if(atual)await carregarMsgs(atual.id).catch(console.error)}
+function chegou(m,tipo){
+  listaLogo();
+  if(atual&&m.conversation_id===atual.id){guardar(m);desenharMsgs(m.sender_id===eu.id&&tipo==='INSERT');if(m.sender_id!==eu.id&&!document.hidden)lida()}
+  if(tipo==='INSERT'&&m.sender_id!==eu.id&&document.hidden&&'Notification'in window&&Notification.permission==='granted'){
+    const c=convs.find(x=>x.id===m.conversation_id);
+    try{const n=new Notification(c?.title||'Proseia',{body:resumo(m.kind,m.body),icon:'icone-192.png',tag:m.conversation_id});n.onclick=()=>{window.focus();const k=convs.find(x=>x.id===m.conversation_id);if(k)abrir(k)}}catch{}
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualizar()});
+addEventListener('online',atualizar);
+
+/* lista */
+const resumo=(k,b)=>k==='foto'?'Foto':k==='audio'?'Áudio':b||'';
+async function carregarLista(){convs=ok(await sb.rpc('minhas_conversas'))||[];desenharLista()}
+function desenharLista(){
+  const f=$('iFiltro').value.trim().toLowerCase(),L=$('lista'),itens=[];
+  for(const c of convs){if(f&&!(c.title+' '+(c.other_username||'')).toLowerCase().includes(f))continue;
+    const b=el('button','item'+(atual?.id===c.id?' on':'')),a=el('span','av'),m=el('span','m');pintar(a,c.title,c.other_id||c.id);
+    const l1=el('span','l');l1.append(el('b','',c.title),el('time','',dia(c.last_at)==='Hoje'?hora(c.last_at):dia(c.last_at)));
+    const l2=el('span','l');l2.append(el('span','p',!c.last_kind?'Comece a prosa':c.last_deleted?'Mensagem apagada':(c.last_sender===eu.id?'Você: ':'')+resumo(c.last_kind,c.last_body)));
+    if(+c.unread&&atual?.id!==c.id)l2.append(el('span','nl',c.unread));
+    m.append(l1,l2);b.append(a,m);b.onclick=()=>abrir(c);itens.push(b)}
+  if(!itens.length){const v=el('div','vazio');v.append(el('div','',f?'Nenhuma conversa encontrada.':'Você ainda não tem conversas. Chame alguém pelo @usuário.'));if(!f){const b=el('button','pri','Nova conversa');b.onclick=()=>$('bNova').click();v.append(b)}itens.push(v)}
+  L.replaceChildren(...itens);
+  const n=convs.reduce((s,c)=>s+ +c.unread,0);document.title=(n?'('+n+') ':'')+'Proseia';
+}
+$('iFiltro').oninput=desenharLista;
+
+/* conversa */
+async function abrir(c){
+  if(grav)pararAudio(false);
+  atual=c;msgs=[];membros=[];$('nada').hidden=true;$('conv').hidden=false;$('app').classList.add('aberta');
+  $('cNome').textContent=c.title;$('cSub').textContent=c.is_group?'Grupo':c.other_username?'@'+c.other_username:'';pintar($('cAv'),c.title,c.other_id||c.id);
+  $('msgs').replaceChildren(el('div','dia','Carregando...'));$('iMsg').value='';ajustar();desenharLista();
+  try{await carregarMsgs(c.id,true)}catch(e){falha(e,'Não foi possível abrir a conversa')}
+}
+async function carregarMsgs(id,ir){
+  const [a,b]=await Promise.all([sb.from('messages').select('*').eq('conversation_id',id).order('created_at',{ascending:false}).limit(PAG),sb.from('members').select('user_id,last_read_at,profiles(name,username)').eq('conversation_id',id)]);
+  if(atual?.id!==id)return;const novas=ok(a);membros=ok(b);if(ir)temMais=novas.length===PAG;novas.forEach(guardar);
+  if(atual.is_group)$('cSub').textContent=membros.length+' pessoas';
+  desenharMsgs(ir);lida();
+}
+function guardar(m){const i=msgs.findIndex(x=>x.id===m.id);i<0?msgs.push(m):msgs[i]=m;msgs.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))}
+async function lida(){const c=atual;if(!c||document.hidden)return;await sb.rpc('marcar_lida',{p_conv:c.id});c.unread=0;listaLogo()}
+const nome=id=>membros.find(m=>m.user_id===id)?.profiles?.name||'Alguém';
+const nos=new Map();
+function desenharMsgs(ir){
+  const L=$('msgs'),fim=ir||L.scrollHeight-L.scrollTop-L.clientHeight<120,itens=[];let d='',quem='';
+  if(temMais){const b=el('button','','Ver mensagens anteriores');b.id='mais';b.onclick=anteriores;itens.push(b)}
+  if(!msgs.length)itens.push(el('div','dia','Mande a primeira mensagem'));
+  const outro=!atual.is_group&&membros.find(m=>m.user_id!==eu.id);
+  for(const m of msgs){
+    const x=dia(m.created_at);if(x!==d){itens.push(el('div','dia',x));d=x;quem=''}
+    const meu=m.sender_id===eu.id,st=m.envio||(meu&&outro&&new Date(outro.last_read_at)>=new Date(m.created_at)?'Lida':meu?'Enviada':''),mostraNome=atual.is_group&&!meu&&quem!==m.sender_id;quem=m.sender_id;
+    const chave=[st,!!m.deleted_at,mostraNome&&nome(m.sender_id)].join('|');let g=nos.get(m.id);
+    if(!g||g.chave!==chave){g={chave,no:balao(m,meu,st,mostraNome)};nos.set(m.id,g)}
+    itens.push(g.no);
+  }
+  // só mexe no que mudou, para não interromper um áudio tocando
+  itens.forEach((n,i)=>{if(L.children[i]!==n)L.insertBefore(n,L.children[i]||null)});while(L.children.length>itens.length)L.lastChild.remove();
+  if(fim)L.scrollTop=L.scrollHeight;
+}
+function balao(m,meu,st,mostraNome){
+  const b=el('div','msg'+(meu?' eu':'')+(m.deleted_at?' del':''));if(mostraNome)b.append(el('span','q',nome(m.sender_id)));
+  if(m.deleted_at)b.append(el('span','','Mensagem apagada'));
+  else if(m.kind==='texto')b.append(el('span','',m.body));
+  else midia(m,b);
+  const r=el('span','r');
+  if(meu&&!m.deleted_at&&!m.envio){const a=el('button','','Apagar');a.onclick=()=>apagar(m);r.append(a)}
+  if(m.envio==='Não enviada'){const a=el('button','','Tentar de novo');a.onclick=()=>mandar(m);r.append(a)}
+  r.append(el('span','',hora(m.created_at)+(st?' · '+st:'')));b.append(r);return b;
+}
+function midia(m,b){
+  const e=el(m.kind==='foto'?'img':'audio');if(m.kind==='foto'){e.alt='Foto';e.onclick=()=>{$('foto').firstElementChild.src=e.src;$('foto').showModal()};e.onload=()=>{const L=$('msgs');if(L.scrollHeight-L.scrollTop-L.clientHeight<e.height+160)L.scrollTop=L.scrollHeight}}else{e.controls=true;e.preload='metadata'}
+  b.append(e);const p=m.media_path;
+  (links[p]??=sb.storage.from('midia').download(p).then(x=>URL.createObjectURL(ok(x)))).then(u=>e.src=u).catch(()=>{delete links[p];e.replaceWith(el('span','','Não foi possível carregar o arquivo'))});
+}
+async function anteriores(){
+  const id=atual.id,L=$('msgs'),h=L.scrollHeight;
+  try{const v=ok(await sb.from('messages').select('*').eq('conversation_id',id).lt('created_at',msgs[0].created_at).order('created_at',{ascending:false}).limit(PAG));if(atual?.id!==id)return;temMais=v.length===PAG;v.forEach(guardar);desenharMsgs(false);L.scrollTop=L.scrollHeight-h}catch(e){falha(e,'Não foi possível carregar')}
+}
+async function mandar(m){
+  m.envio='Enviando';guardar(m);if(atual?.id===m.conversation_id)desenharMsgs(true);
+  const {id,conversation_id,kind,body,media_path}=m;
+  let {error}=await sb.from('messages').insert({id,conversation_id,kind,body,media_path});
+  if(error?.code==='23505')error=null; // já tinha chegado na tentativa anterior
+  if(error){console.error(error);m.envio='Não enviada';if(error.code==='42501')avisar('Você não pode enviar mensagens nesta conversa')}
+  if(atual?.id===m.conversation_id){if(!error){const i=msgs.findIndex(x=>x.id===id);if(msgs[i]?.envio)delete msgs[i].envio}desenharMsgs(false)}
+  listaLogo();
+}
+const nova=(kind,body,path)=>({id:crypto.randomUUID(),conversation_id:atual.id,sender_id:eu.id,kind,body,media_path:path,created_at:new Date().toISOString()});
+$('envio').onsubmit=e=>{e.preventDefault();if(grav)return pararAudio(true);const t=$('iMsg').value.trim();if(!t||!atual)return;$('iMsg').value='';ajustar();mandar(nova('texto',t,null))};
+const ajustar=()=>{const t=$('iMsg');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+3,140)+'px'};
+$('iMsg').oninput=ajustar;
+$('iMsg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('envio').requestSubmit()}};
+async function apagar(m){
+  if(!await perguntar('Apagar mensagem?','Ela some para todo mundo da conversa.','Apagar'))return;
+  try{if(m.media_path)ok(await sb.storage.from('midia').remove([m.media_path]));ok(await sb.rpc('apagar_mensagem',{p_id:m.id}));guardar({...m,deleted_at:new Date().toISOString(),body:null,media_path:null});if(atual?.id===m.conversation_id)desenharMsgs(false);listaLogo()}catch(e){falha(e,'Não foi possível apagar')}
+}
+async function mandarArquivo(blob,kind,ext,cid){
+  const p=cid+'/'+crypto.randomUUID()+'.'+ext;avisar(kind==='foto'?'Enviando foto...':'Enviando áudio...');
+  try{ok(await sb.storage.from('midia').upload(p,blob,{contentType:blob.type}));$('aviso').hidden=true;await mandar({...nova(kind,null,p),conversation_id:cid})}catch(e){falha(e,'Não foi possível enviar o arquivo')}
+}
+$('bFoto').onclick=()=>$('iFoto').click();
+$('iFoto').onchange=async()=>{
+  const f=$('iFoto').files[0],cid=atual?.id;$('iFoto').value='';if(!f||!cid)return;
+  try{const i=await createImageBitmap(f),k=Math.min(1,1600/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+    c.toBlob(b=>b?mandarArquivo(b,'foto','jpg',cid):avisar('Não consegui abrir essa foto'),'image/jpeg',.82)}catch{avisar('Não consegui abrir essa foto')}
+};
+$('bAudio').onclick=async()=>{
+  if(!navigator.mediaDevices||!window.MediaRecorder)return avisar('Este navegador não grava áudio');
+  const cid=atual.id;$('bAudio').disabled=true;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});if(atual?.id!==cid){s.getTracks().forEach(t=>t.stop());return}
+    const tipo=['audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t)),r=new MediaRecorder(s,{mimeType:tipo,audioBitsPerSecond:32000}),partes=[],ini=Date.now();
+    const g=grav={r,envia:false};r.ondataavailable=e=>partes.push(e.data);
+    r.onstop=()=>{clearInterval(g.t);s.getTracks().forEach(t=>t.stop());barra(false);grav=null;if(g.envia&&Date.now()-ini>600)mandarArquivo(new Blob(partes,{type:tipo}),'audio',tipo.split('/')[1],cid)};
+    const rel=()=>{const n=Math.floor((Date.now()-ini)/1000);$('gravando').textContent='Gravando '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');if(n>=300)pararAudio(true)};
+    r.start();barra(true);rel();g.t=setInterval(rel,500);
+  }catch(e){console.error(e);avisar('Libere o microfone para gravar áudio')}finally{$('bAudio').disabled=false}
+};
+function pararAudio(envia){if(grav&&grav.r.state!=='inactive'){grav.envia=envia;grav.r.stop()}}
+function barra(g){for(const i of['iMsg','bFoto','bAudio'])$(i).hidden=g;$('gravando').hidden=$('bCancela').hidden=!g}
+$('bCancela').onclick=()=>pararAudio(false);
+$('voltar').onclick=()=>{pararAudio(false);atual=null;$('app').classList.remove('aberta');$('conv').hidden=true;$('nada').hidden=false;desenharLista()};
+
+/* nova conversa */
+$('bNova').onclick=()=>{escolhidos=[];$('iBusca').value=$('iGrupo').value=$('nErro').textContent='';mostrarEscolhidos();$('dNova').showModal()};
+function mostrarEscolhidos(){
+  $('escolhidos').replaceChildren(...escolhidos.map(p=>{const l=el('div','item'),a=el('span','av');pintar(a,p.name,p.id);const x=el('button','sec','Tirar');x.type='button';x.onclick=()=>{escolhidos=escolhidos.filter(q=>q!==p);mostrarEscolhidos()};const m=el('span','m');m.append(el('b','',p.name),el('div','p','@'+p.username));l.append(a,m,x);return l}));
+  $('gGrupo').hidden=escolhidos.length<2;$('bComeca').disabled=!escolhidos.length;$('bComeca').textContent=escolhidos.length<2?'Conversar':'Criar grupo';
+}
+$('fNova').onsubmit=async e=>{
+  e.preventDefault();const u=$('iBusca').value.trim();$('nErro').textContent='';if(!u)return;$('bAdd').disabled=true;
+  try{const [p]=ok(await sb.rpc('buscar_pessoa',{p_username:u}));if(!p)$('nErro').textContent='Ninguém encontrado com esse usuário';else{if(!escolhidos.some(q=>q.id===p.id))escolhidos.push(p);$('iBusca').value='';mostrarEscolhidos()}}catch(x){console.error(x);$('nErro').textContent='Sem conexão. Tente de novo'}finally{$('bAdd').disabled=false}
+};
+$('bComeca').onclick=async()=>{
+  const g=escolhidos.length>1,n=$('iGrupo').value.trim();if(g&&!n)return $('nErro').textContent='Dê um nome ao grupo';$('bComeca').disabled=true;
+  try{const id=ok(g?await sb.rpc('criar_grupo',{p_name:n,p_usernames:escolhidos.map(p=>p.username)}):await sb.rpc('iniciar_conversa',{p_user:escolhidos[0].id}));$('dNova').close();await carregarLista();const c=convs.find(x=>x.id===id);if(c)abrir(c)}catch(e){falha(e,'Não foi possível começar a conversa');$('nErro').textContent='Não foi possível começar a conversa';$('bComeca').disabled=false}
+};
+
+/* perfil e opções */
+$('bPerfil').onclick=()=>{$('iMeuNome').value=eu.name;$('pUser').textContent='Seu usuário é @'+eu.username+'. Passe para quem quiser prosear com você.';$('bNotif').hidden=!('Notification'in window)||Notification.permission==='granted';$('dPerfil').showModal()};
+$('fPerfil').onsubmit=async e=>{e.preventDefault();const n=$('iMeuNome').value.trim();if(!n)return;try{ok(await sb.from('profiles').update({name:n}).eq('id',eu.id));eu.name=n;$('dPerfil').close();avisar('Nome salvo')}catch(x){falha(x,'Não foi possível salvar')}};
+$('bNotif').onclick=async()=>{const p=await Notification.requestPermission();$('dPerfil').close();avisar(p==='granted'?'Avisos ativados enquanto o Proseia estiver aberto':'Os avisos estão bloqueados no navegador')};
+$('bSair').onclick=async()=>{pararAudio(false);$('dPerfil').close();await sb.auth.signOut({scope:'local'});mostrarEntrada()};
+$('bExcluir').onclick=async()=>{
+  if(!await perguntar('Excluir sua conta?','Seu perfil e todas as suas mensagens serão apagados. Não dá para desfazer.','Excluir conta'))return;
+  try{for(;;){const v=ok(await sb.from('messages').select('id,media_path').eq('sender_id',eu.id).not('media_path','is',null).limit(100));if(!v.length)break;ok(await sb.storage.from('midia').remove(v.map(x=>x.media_path)));for(const x of v)ok(await sb.rpc('apagar_mensagem',{p_id:x.id}))}
+    ok(await sb.rpc('excluir_conta'));$('dPerfil').close();await sb.auth.signOut({scope:'local'});mostrarEntrada();avisar('Conta excluída')}catch(e){falha(e,'Não foi possível excluir a conta')}
+};
+let bloq=false;
+$('bOpcoes').onclick=async()=>{
+  const c=atual;$('oNome').textContent=c.title;$('oGente').textContent=c.is_group?membros.map(m=>m.profiles?.name).join(', '):c.other_username?'@'+c.other_username:'';$('bSairG').hidden=!c.is_group;$('bBloq').hidden=c.is_group||!c.other_id;
+  if(c.other_id){const {data}=await sb.from('blocks').select('blocked').eq('blocked',c.other_id);bloq=!!data?.length;$('bBloq').textContent=bloq?'Desbloquear':'Bloquear'}$('dOpcoes').showModal();
+};
+$('bBloq').onclick=async()=>{try{ok(bloq?await sb.from('blocks').delete().eq('blocked',atual.other_id):await sb.from('blocks').insert({blocked:atual.other_id}));$('dOpcoes').close();avisar(bloq?'Pessoa desbloqueada':'Pessoa bloqueada')}catch(e){falha(e,'Não foi possível concluir')}};
+$('bDenuncia').onclick=async()=>{const c=atual;$('dOpcoes').close();const r=await perguntar('Denunciar conversa','Conte o que aconteceu. A denúncia vai para o administrador do Proseia.','Enviar',true);if(r==null)return;if(r.length<3)return avisar('Escreva o motivo da denúncia');try{ok(await sb.from('reports').insert({conversation_id:c.id,reason:r}));avisar('Denúncia enviada')}catch(e){falha(e,'Não foi possível enviar')}};
+$('bSairG').onclick=async()=>{const c=atual;$('dOpcoes').close();if(!await perguntar('Sair do grupo?','Você deixa de receber as mensagens.','Sair'))return;try{ok(await sb.rpc('sair_do_grupo',{p_conv:c.id}));$('voltar').click();await carregarLista()}catch(e){falha(e,'Não foi possível sair')}};
+
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&eu)setTimeout(mostrarEntrada)});
+(async()=>{try{const {data}=await sb.auth.getSession();if(data.session)await abrirApp(data.session.user);else mostrarEntrada()}catch(e){console.error(e);mostrarEntrada();avisar('Sem conexão. Verifique a internet')}})();
+}
+</script>
+</body>
+</html>
